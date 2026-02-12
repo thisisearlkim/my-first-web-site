@@ -1,23 +1,582 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-<title>미국여행</title>
-<meta charset="utf-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlucoGuard Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f2f5fb;
+      --panel: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --orange: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .dashboard {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      border-radius: 20px;
+      border: 1px solid #d7e0ec;
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .brand-name {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .top-icons {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      color: #475569;
+      font-size: 18px;
+    }
+
+    .welcome {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 28px 24px;
+      background: #eff3f8;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .welcome h2 {
+      margin: 0;
+      font-size: 48px;
+      line-height: 1.1;
+      font-weight: 700;
+    }
+
+    .welcome p {
+      margin: 8px 0 0;
+      font-size: 28px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      border-radius: 12px;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #a7f3d0;
+      font-weight: 600;
+      padding: 10px 16px;
+      font-size: 24px;
+      white-space: nowrap;
+    }
+
+    .metrics {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 20px 24px 16px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      padding: 16px;
+    }
+
+    .metric-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    .metric-icon.blue {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    .metric-icon.green {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .metric-icon.orange {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .metric-value {
+      margin: 8px 0 2px;
+      font-size: 46px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-value span {
+      font-size: 30px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-note {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .analytics {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 16px;
+      padding: 0 24px 16px;
+    }
+
+    .chart-card h3,
+    .prediction-card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .chart-box {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #e5ebf5;
+      background: #fbfdff;
+      padding: 8px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .dot.blue {
+      background: #2563eb;
+    }
+
+    .dot.yellow {
+      background: #eab308;
+    }
+
+    .dot.gray {
+      background: #94a3b8;
+    }
+
+    .prediction-card {
+      border-color: #facc15;
+      background: #fffdf4;
+    }
+
+    .prediction-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .prediction-label {
+      margin: 0;
+      color: #92400e;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .prediction-time {
+      margin: 0;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .prediction-values {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .value-block {
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fffef7;
+    }
+
+    .value-block p {
+      margin: 0;
+      font-size: 11px;
+      color: #a16207;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .value-block h4 {
+      margin: 6px 0 0;
+      font-size: 30px;
+      font-weight: 700;
+      color: #78350f;
+    }
+
+    .confidence {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #92400e;
+      font-weight: 600;
+    }
+
+    .confidence-bar {
+      margin-top: 6px;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #fde68a;
+      overflow: hidden;
+    }
+
+    .confidence-bar span {
+      display: block;
+      width: 87%;
+      height: 100%;
+      background: #f59e0b;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      padding: 0 24px 24px;
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .log-table th,
+    .log-table td {
+      border-bottom: 1px solid #edf2f8;
+      padding: 10px 4px;
+      text-align: left;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge.warning {
+      color: #92400e;
+      background: #fef3c7;
+    }
+
+    .badge.success {
+      color: #166534;
+      background: #dcfce7;
+    }
+
+    @media (max-width: 1100px) {
+      .brand-name {
+        font-size: 28px;
+      }
+
+      .brand-subtitle {
+        font-size: 16px;
+      }
+
+      .welcome h2 {
+        font-size: 36px;
+      }
+
+      .welcome p {
+        font-size: 22px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 12px;
+      }
+
+      .metrics,
+      .analytics,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .status-pill {
+        font-size: 16px;
+      }
+
+      .welcome h2 {
+        font-size: 30px;
+      }
+
+      .welcome p {
+        font-size: 18px;
+      }
+
+      .metric-value {
+        font-size: 38px;
+      }
+    }
+  </style>
 </head>
 <body>
-    <h1><a href="index.html">이레와 아빠의 미국여행</a></h1>
-<ol>
-<li><a href="1.html">뉴욕</a></li>
-<li><a href="2.html">플로리다</a></li>
-<li><a href="3.html">워싱턴</a></li>
-</ol>
+  <main class="dashboard">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">G</div>
+        <div>
+          <h1 class="brand-name">GlucoGuard</h1>
+          <p class="brand-subtitle">Smart Glucose Monitoring</p>
+        </div>
+      </div>
+      <div class="top-icons" aria-label="Notifications and settings">
+        <button class="icon-btn" aria-label="Notifications">🔔</button>
+        <button class="icon-btn" aria-label="Settings">⚙</button>
+      </div>
+    </header>
 
-<h2>뉴욕</h2>
+    <section class="welcome">
+      <div>
+        <h2>Welcome back, Sarah</h2>
+        <p>Wednesday, February 11, 2026 • 4:15 PM</p>
+      </div>
+      <div class="status-pill">System Active</div>
+    </section>
 
-<p>2023년 1월 아빠와 이레는 <strong><a href="https://en.wikipedia.org/wiki/New_York_City" target="_blank" title="wiki">미국뉴욕</a></strong>으로 비행기를 타고 <u>두 달</u> 간의 여행을 시작했습니다.</p>
-<p style="margin-top:40px"> World, my <u>name</u> is <strong>Earl</strong></p>
+    <section class="metrics">
+      <article class="card">
+        <div class="metric-icon blue">〽</div>
+        <p class="metric-label">Average Today</p>
+        <p class="metric-value">124 <span>mg/dL</span></p>
+        <p class="metric-note">Last updated 5 min ago</p>
+      </article>
 
-<img src="coding.jpg" width="100%">
+      <article class="card">
+        <div class="metric-icon green">↗</div>
+        <p class="metric-label">Time in Range</p>
+        <p class="metric-value">76<span>%</span></p>
+        <p class="metric-note">Target range: 70-180 mg/dL</p>
+      </article>
 
+      <article class="card">
+        <div class="metric-icon orange">🔔</div>
+        <p class="metric-label">Active Alerts</p>
+        <p class="metric-value">1</p>
+        <p class="metric-note">Spike predicted</p>
+      </article>
+    </section>
+
+    <section class="analytics">
+      <article class="card chart-card">
+        <div class="chart-header">
+          <h3>Today's Glucose Levels</h3>
+          <strong>Last 12 hours</strong>
+        </div>
+        <div class="chart-box">
+          <svg viewBox="0 0 720 270" width="100%" height="250" aria-label="Glucose trend chart">
+            <defs>
+              <linearGradient id="lineFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#93c5fd" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="720" height="270" fill="#fbfdff"/>
+            <g stroke="#e5ebf5" stroke-width="1">
+              <line x1="0" y1="45" x2="720" y2="45"/>
+              <line x1="0" y1="90" x2="720" y2="90"/>
+              <line x1="0" y1="135" x2="720" y2="135"/>
+              <line x1="0" y1="180" x2="720" y2="180"/>
+              <line x1="0" y1="225" x2="720" y2="225"/>
+            </g>
+            <path d="M18,194 C58,198 66,142 103,130 C141,117 154,160 190,169 C225,177 250,164 285,162 C322,158 337,102 368,109 C400,116 408,158 442,164 C474,169 500,161 532,159"
+              fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18,194 C58,198 66,142 103,130 C141,117 154,160 190,169 C225,177 250,164 285,162 C322,158 337,102 368,109 C400,116 408,158 442,164 C474,169 500,161 532,159 L532,270 L18,270 Z"
+              fill="url(#lineFill)"/>
+            <path d="M532,159 C558,143 573,118 594,88 C610,67 625,55 640,52 C653,49 667,54 688,70"
+              fill="none" stroke="#94a3b8" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/>
+            <line x1="0" y1="225" x2="720" y2="225" stroke="#cbd5e1" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="legend">
+          <span><span class="dot blue"></span>Range (70–180 mg/dL)</span>
+          <span><span class="dot yellow"></span>Out of range</span>
+          <span><span class="dot gray"></span>Predicted</span>
+        </div>
+      </article>
+
+      <article class="card prediction-card">
+        <div class="prediction-top">
+          <div>
+            <h3>Glucose Spike Predicted</h3>
+            <p class="prediction-time">45 minutes</p>
+          </div>
+          <div class="metric-icon orange" style="margin:0">!</div>
+        </div>
+        <p class="prediction-label">AI model confidence: high</p>
+        <div class="prediction-values">
+          <div class="value-block">
+            <p>Current</p>
+            <h4>118</h4>
+          </div>
+          <div class="value-block">
+            <p>Predicted</p>
+            <h4>186</h4>
+          </div>
+        </div>
+        <div class="confidence">Predictive confidence: 87%</div>
+        <div class="confidence-bar" role="img" aria-label="87% confidence">
+          <span></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="footer-grid">
+      <article class="card">
+        <h3>Prediction Log</h3>
+        <table class="log-table" aria-label="Prediction log table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Event</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>3:35 PM</td>
+              <td>Post-meal rise</td>
+              <td><span class="badge warning">Warning</span></td>
+            </tr>
+            <tr>
+              <td>1:10 PM</td>
+              <td>Range stable</td>
+              <td><span class="badge success">Normal</span></td>
+            </tr>
+            <tr>
+              <td>10:45 AM</td>
+              <td>Morning correction</td>
+              <td><span class="badge success">Resolved</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <h3>Daily Targets</h3>
+        <p class="metric-label">In-range goal</p>
+        <p class="metric-value" style="font-size:42px">75<span>%</span></p>
+        <p class="metric-note">Current progress: 76%</p>
+        <div class="confidence-bar" style="margin-top:14px">
+          <span style="width:76%"></span>
+        </div>
+      </article>
+    </section>
+  </main>
 </body>
 </html>
